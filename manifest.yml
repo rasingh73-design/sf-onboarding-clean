@@ -1,0 +1,15 @@
+---
+applications:
+- name: sf-odata-uploader
+  memory: 512M
+  instances: 1
+  buildpacks:
+    - python_buildpack
+  random-route: true
+  env:
+    SECRET_KEY: change-this-in-production-to-a-random-secret-key
+    FLASK_ENV: production
+  services: []
+  health-check-type: http
+  health-check-http-endpoint: /health
+  timeout: 180

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP SuccessFactors OData Uploader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-header h3 {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .status-idle { background: #e9ecef; color: #495057; }
+        .status-starting { background: #fff3cd; color: #856404; }
+        .status-processing { background: #cfe2ff; color: #084298; }
+        .status-completed { background: #d1e7dd; color: #0f5132; }
+        .status-error { background: #f8d7da; color: #842029; }
+        .status-stopped { background: #f8d7da; color: #842029; }
+
+        .progress-bar-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 30px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .current-endpoint {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .endpoint-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .endpoint-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #ddd;
+        }
+
+        .endpoint-item.success {
+            border-left-color: #198754;
+        }
+
+        .endpoint-item.failed {
+            border-left-color: #dc3545;
+        }
+
+        .endpoint-item.in-progress {
+            border-left-color: #0dcaf0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .endpoint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .endpoint-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .endpoint-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .status-success { background: #d1e7dd; color: #0f5132; }
+        .status-failed { background: #f8d7da; color: #842029; }
+        .status-in-progress { background: #cfe2ff; color: #084298; }
+
+        .endpoint-details {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .error-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff3cd;
+            border-radius: 5px;
+            font-size: 13px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .error-item {
+            margin-bottom: 8px;
+            padding: 8px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+
+        .alert-success {
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .url-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border-left: 3px solid #667eea;
+        }
+
+        .url-header {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .url-text {
+            color: #333;
+            word-break: break-all;
+        }
+
+        .status-simulating {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 SAP SuccessFactors OData Uploader</h1>
+            <p>Upload Excel files and upsert data to SuccessFactors via OData API</p>
+        </div>
+
+        <div class="content">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="form-section">
+                    <h2>📋 Configuration</h2>
+                    
+                    <div class="form-group">
+                        <label for="destination">Select Destination:</label>
+                        <select id="destination" name="destination" required>
+                            <option value="">-- Select a destination --</option>
+                            {% for dest in destinations %}
+                            <option value="{{ dest.company }}">
+                                {{ dest.company }} ({{ dest.base_url }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stopEndpoint">Stop After Endpoint (Optional):</label>
+                        <select id="stopEndpoint" name="stop_endpoint">
+                            <option value="">-- Process all endpoints --</option>
+                            {% for endpoint in endpoints %}
+                            <option value="{{ endpoint.endpoint }}">
+                                {{ endpoint.description }} ({{ endpoint.endpoint }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="metadataSource">Metadata Source:</label>
+                        <select id="metadataSource" name="metadata_source" required>
+                            <option value="local">Local Resources Folder</option>
+                            <option value="remote">Fetch from Target System</option>
+                        </select>
+                        <small style="color: #666; display: block; margin-top: 5px;">
+                            Metadata is used to determine entity keys for proper upsert operations
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="simulationMode" name="simulation_mode" value="true">
+                            <strong>Simulation Mode</strong> (Test only - no actual updates)
+                        </label>
+                        <small style="color: #666; display: block; margin-top: 5px;">
+                            Generate OData URLs without performing actual upserts
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="excelFile">Upload Excel File:</label>
+                        <input type="file" id="excelFile" name="excel_file" accept=".xlsx,.xls" required>
+                    </div>
+
+                    <button type="submit" class="btn" id="uploadBtn" disabled>
+                        Start Upload & Processing
+                    </button>
+                </div>
+            </form>
+
+            <div id="progressSection" class="progress-section">
+                <div class="progress-header">
+                    <h3>Processing Status</h3>
+                    <span id="statusBadge" class="status-badge status-idle">Idle</span>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalEndpoints">0</div>
+                        <div class="stat-label">Total Endpoints</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completedCount">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="failedCount">0</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div id="progressBar" class="progress-bar" style="width: 0%">0%</div>
+                </div>
+
+                <div id="currentEndpoint" class="current-endpoint" style="display: none;">
+                    <strong>Currently Processing:</strong>
+                    <div id="currentEndpointName"></div>
+                </div>
+
+                <h3 style="margin: 20px 0; color: #667eea;">Endpoint Progress</h3>
+                <div id="endpointList" class="endpoint-list">
+                    <!-- Endpoint items will be added here dynamically -->
+                </div>
+
+                <div id="simulationResults" style="display: none; margin-top: 30px;">
+                    <h3 style="color: #667eea;">Simulation Results - Generated OData URLs</h3>
+                    <button id="downloadUrls" class="btn" style="width: auto; margin-bottom: 15px;">
+                        📥 Download URLs as JSON
+                    </button>
+                    <div id="urlList" style="max-height: 400px; overflow-y: auto;">
+                        <!-- URLs will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let progressInterval = null;
+
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading...';
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Show progress section
+                    document.getElementById('progressSection').classList.add('active');
+                    
+                    // Start polling for progress
+                    startProgressPolling();
+                } else {
+                    alert('Error: ' + result.error);
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = 'Start Upload & Processing';
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Start Upload & Processing';
+            }
+        });
+
+        function startProgressPolling() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+            
+            progressInterval = setInterval(updateProgress, 1000);
+            updateProgress(); // Initial update
+        }
+
+        async function updateProgress() {
+            try {
+                const response = await fetch('/progress');
+                const data = await response.json();
+                
+                // Update status badge
+                const statusBadge = document.getElementById('statusBadge');
+                const statusText = data.status === 'simulating' ? 'SIMULATION' : data.status.toUpperCase();
+                statusBadge.textContent = statusText;
+                statusBadge.className = `status-badge status-${data.status}`;
+                
+                // Update stats
+                document.getElementById('totalEndpoints').textContent = data.total_endpoints;
+                document.getElementById('completedCount').textContent = data.completed.length;
+                document.getElementById('failedCount').textContent = data.failed.length;
+                
+                // Calculate progress percentage
+                const total = data.total_endpoints;
+                const completed = data.completed.length + data.failed.length;
+                const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+                
+                const progressBar = document.getElementById('progressBar');
+                progressBar.style.width = percentage + '%';
+                progressBar.textContent = percentage + '%';
+                
+                // Update current endpoint
+                const currentEndpointDiv = document.getElementById('currentEndpoint');
+                if (data.current_endpoint) {
+                    currentEndpointDiv.style.display = 'block';
+                    document.getElementById('currentEndpointName').textContent = data.current_endpoint;
+                } else {
+                    currentEndpointDiv.style.display = 'none';
+                }
+                
+                // Update endpoint list
+                updateEndpointList(data);
+                
+                // Show simulation results if in simulation mode
+                if (data.simulation_urls && data.simulation_urls.length > 0) {
+                    displaySimulationResults(data.simulation_urls);
+                }
+                
+                // Stop polling if completed or error
+                if (data.status === 'completed' || data.status === 'error' || data.status === 'stopped') {
+                    clearInterval(progressInterval);
+                    document.getElementById('uploadBtn').disabled = false;
+                    document.getElementById('uploadBtn').textContent = 'Start Upload & Processing';
+                    
+                    if (data.status === 'stopped') {
+                        alert('Processing stopped at endpoint: ' + data.stopped_at);
+                    } else if (data.status === 'completed' && data.simulation_urls && data.simulation_urls.length > 0) {
+                        alert(`Simulation completed! Generated ${data.simulation_urls.length} OData URLs.`);
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error fetching progress:', error);
+            }
+        }
+
+        function updateEndpointList(data) {
+            const endpointList = document.getElementById('endpointList');
+            endpointList.innerHTML = '';
+            
+            // Show in-progress endpoints
+            data.in_progress.forEach(endpoint => {
+                const item = createEndpointItem(endpoint, 'in-progress', 'Processing...');
+                endpointList.appendChild(item);
+            });
+            
+            // Show completed endpoints
+            data.completed.forEach(item => {
+                const elem = createEndpointItem(
+                    item.endpoint,
+                    'success',
+                    `Completed - ${item.records_processed || 0} records processed`,
+                    item.worksheet
+                );
+                endpointList.appendChild(elem);
+            });
+            
+            // Show failed endpoints
+            data.failed.forEach(item => {
+                const elem = createEndpointItem(
+                    item.endpoint,
+                    'failed',
+                    item.status === 'validation_failed' ? 'Validation Failed' : `Failed - ${item.success || 0} success, ${item.failed || 0} failed`,
+                    item.worksheet,
+                    item.errors,
+                    item.validation_error || null
+                );
+                endpointList.appendChild(elem);
+            });
+        }
+
+        function createEndpointItem(endpoint, status, message, worksheet = '', errors = [], validationError = null) {
+            const item = document.createElement('div');
+            item.className = `endpoint-item ${status}`;
+            
+            let html = `
+                <div class="endpoint-header">
+                    <div class="endpoint-name">${worksheet || endpoint}</div>
+                    <span class="endpoint-status status-${status}">${status.toUpperCase()}</span>
+                </div>
+                <div class="endpoint-details">
+                    ${endpoint} - ${message}
+                </div>
+            `;
+            
+            // Show validation errors
+            if (validationError) {
+                html += '<div class="error-details">';
+                html += `<strong>⚠️ Field Validation Failed:</strong><br>`;
+                html += `<p>${validationError.message}</p>`;
+                html += `<strong>Invalid Fields (${validationError.invalid_fields.length}):</strong><br>`;
+                html += '<ul style="margin: 5px 0; padding-left: 20px;">';
+                validationError.invalid_fields.forEach(field => {
+                    const suggestion = validationError.suggestions[field];
+                    if (suggestion) {
+                        html += `<li><code style="background:#f8d7da;padding:2px 5px;border-radius:3px;">${field}</code> → Did you mean: <code style="background:#d1e7dd;padding:2px 5px;border-radius:3px;color:#0f5132;">${suggestion}</code>?</li>`;
+                    } else {
+                        html += `<li><code style="background:#f8d7da;padding:2px 5px;border-radius:3px;">${field}</code> (no matching property found)</li>`;
+                    }
+                });
+                html += '</ul>';
+                html += `<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:600;">Valid Fields (${validationError.valid_fields.length})</summary>`;
+                html += '<small style="color:#666;">' + validationError.valid_fields.join(', ') + '</small>';
+                html += '</details>';
+                html += '</div>';
+            }
+            
+            // Show regular errors
+            if (errors && errors.length > 0) {
+                html += '<div class="error-details">';
+                html += '<strong>Errors:</strong>';
+                errors.forEach((error, idx) => {
+                    html += `
+                        <div class="error-item">
+                            <strong>Record ${error.record_index}:</strong><br>
+                            ${error.error || 'Unknown error'}<br>
+                            <small><strong>URL:</strong> ${error.url || 'N/A'}</small>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            item.innerHTML = html;
+            return item;
+        }
+
+        function displaySimulationResults(urls) {
+            const simulationResults = document.getElementById('simulationResults');
+            const urlList = document.getElementById('urlList');
+            
+            simulationResults.style.display = 'block';
+            urlList.innerHTML = '';
+            
+            urls.forEach((urlData, idx) => {
+                const urlItem = document.createElement('div');
+                urlItem.className = 'url-item';
+                
+                // Build populated fields HTML
+                let fieldsHtml = '';
+                if (urlData.populated_fields && Object.keys(urlData.populated_fields).length > 0) {
+                    fieldsHtml = '<div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 3px;">';
+                    fieldsHtml += `<strong style="color: #667eea;">Populated Fields (${urlData.field_count}):</strong><br>`;
+                    fieldsHtml += '<div style="font-family: monospace; font-size: 11px; margin-top: 5px; max-height: 200px; overflow-y: auto;">';
+                    
+                    for (const [key, value] of Object.entries(urlData.populated_fields)) {
+                        // Format the value for display
+                        let displayValue = value;
+                        if (typeof value === 'object') {
+                            displayValue = JSON.stringify(value);
+                        } else if (typeof value === 'string' && value.length > 100) {
+                            displayValue = value.substring(0, 100) + '...';
+                        }
+                        fieldsHtml += `<div style="margin-bottom: 3px;"><span style="color: #667eea; font-weight: bold;">${key}:</span> ${displayValue}</div>`;
+                    }
+                    
+                    fieldsHtml += '</div></div>';
+                }
+                
+                urlItem.innerHTML = `
+                    <div class="url-header">Record #${urlData.record_index} - ${urlData.method}</div>
+                    ${urlData.keys && urlData.keys.length > 0 ? `<div style="font-size: 11px; color: #666; margin-bottom: 5px;">Entity Keys: ${urlData.keys.join(', ')}</div>` : ''}
+                    <div style="margin-bottom: 8px;"><strong>OData URL:</strong></div>
+                    <div class="url-text">${urlData.url}</div>
+                    ${fieldsHtml}
+                `;
+                urlList.appendChild(urlItem);
+            });
+        }
+
+        // Enable submit button when file is selected
+        document.getElementById('excelFile').addEventListener('change', function() {
+            const uploadBtn = document.getElementById('uploadBtn');
+            if (this.files && this.files.length > 0) {
+                uploadBtn.disabled = false;
+            } else {
+                uploadBtn.disabled = true;
+            }
+        });
+
+        // Download simulation URLs as JSON
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('downloadUrls').addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/progress');
+                    const data = await response.json();
+                    
+                    if (data.simulation_urls && data.simulation_urls.length > 0) {
+                        const blob = new Blob([JSON.stringify(data.simulation_urls, null, 2)], {
+                            type: 'application/json'
+                        });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `simulation_urls_${new Date().getTime()}.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    } else {
+                        alert('No simulation URLs available');
+                    }
+                } catch (error) {
+                    alert('Error downloading URLs: ' + error.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+Description,Function Name,Parameters,EndPoints
+LegalEntity,Import Generic Object (CSV),LegalEntity,FOCompany
+GEOZONE,Import Foundation Objects,HrisElementTypeEnum.GEOZONE,FOGeozone
+Location,Import Foundation Objects,HrisElementTypeEnum.LOCATION,FOLocation
+CostCenter,Import Generic Object (CSV),CostCenter,FOCostCenter
+CostCenterLegalEntity,Import Generic Object (CSV),CostCenter,FOCostCenter
+Department,Import Generic Object (CSV),Department,FODepartment
+DepartmentDivision,Import Generic Object (CSV),Department,FODepartment
+DepartmentLegalEntity,Import Generic Object (CSV),Department,FODepartment
+Position,Import Generic Object (CSV),Position,Position
+Holiday,Import Generic Object (CSV),Holiday,Holiday
+HolidayCalendar,Import Generic Object (CSV),HolidayCalendar,HolidayCalendar
+PayComponents,Import Foundation Objects,HrisElementTypeEnum.PAY_COMPONENT,FOPayComponent
+CountryFOWPayComponent,Import Generic Object (CSV),Country,Country
+PaymentMethodPaymentMethodAssignment,Import Generic Object (CSV),PaymentMethodV3,PaymentMethodV3
+PayGroup,Import Generic Object (CSV),PayGroup,FOPayGroup
+PayScaleArea,Import Generic Object (CSV),PayScaleArea,PayScaleArea
+PayScaleType,Import Generic Object (CSV),PayScaleType,PayScaleType
+PayRanges,Import Foundation Objects,HrisElementTypeEnum.PAY_RANGE,FOPayRange
+BasicInfo,Import Basic Employee Information,(Blank),User
+PersonInfo,Import Foundation Objects,HrisElementTypeEnum.PER_PERSON_INFO,PerPerson
+EmploymentInfo,Import Foundation Objects,HrisElementTypeEnum.EMPLOYMENT_INFO,EmpEmployment
+PersonalInfo,Import Foundation Objects,HrisElementTypeEnum.PERSONAL_INFO,PerPersonal
+JobInformation,Import Foundation Objects,HrisElementTypeEnum.JOB_INFO,EmpJob
+Comp,Import Foundation Objects,HrisElementTypeEnum.COMP_INFO,EmpCompensation
+Phone,Import Foundation Objects,HrisElementTypeEnum.PHONE_INFO,PerPhone
+Email,Import Foundation Objects,HrisElementTypeEnum.EMAIL_INFO,PerEmail
+Address,Import Foundation Objects,HrisElementTypeEnum.HOME_ADDRESS,PerAddressDEFLT
+NationalID,Import Foundation Objects,HrisElementTypeEnum.NATIONAL_ID_CARD,PerNationalId
+JobRelationship,Import Foundation Objects,HrisElementTypeEnum.JOB_RELATIONS_INFO,EmpJobRelationships
+PayComponentRecurring,Import Foundation Objects,HrisElementTypeEnum.PAY_COMPONENT_RECURRING,EmpPayCompRecurring
+PaymentInformation,Import Generic Object (CSV),PaymentInformationV3,PaymentInformationV3
+PaymentInformationDetails,Import Generic Object (CSV),PaymentInformationV3,PaymentInformationDetailV3
+PermissionGroup_HR_Admin,Import Permission Groups,(Blank),?
+Register Upgrade,(Blank),Presales_SuccessFactors_19326,?
